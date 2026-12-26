@@ -13,7 +13,7 @@ profile.
 ## Source register
 
 This register records Wellcome Open Research (WOR) requirements, observations
-from test and production submissions, and the editorial decisions I made when
+from test and production submissions, and the editorial decisions made when
 applying Earth BioGenome Project (EBP) standards to genome note reference assemblies.
 
 | Source ID | Evidence or decision | Checksum or supporting source |
@@ -168,7 +168,7 @@ towards gene recovery whether it is single-copy (`S`) or duplicated (`D`).
 The proposed plant reference assembly passes this check when `C > 90%`.
 Other taxa use `S > 90%`. All reports give `C`, `S` and `D`.
 
-Zhou et al. tested OrthoDB 10 marker sets on bryophytes. Their
+Zhou *et al.* tested OrthoDB 10 marker sets on bryophytes. Their
 `bryophyte_odb10` set gave the closest estimate of the expected fraction of
 missing genes. Of the two broader sets, `viridiplantae_odb10` came closer
 than `embryophyta_odb10`. [Zhou et al. (2026)][zhou-bryophytes].

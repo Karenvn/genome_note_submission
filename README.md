@@ -96,8 +96,8 @@ manual production routing:
 gateway_area = "Project Psyche"
 ```
 
-Keep one gateway area per batch. The generated JATS retains
-`gateway=treeoflife` and adds the comment e.g. `<!-- Gateway area: Project Psyche -->` beside that metadata for internal use by the journal. Generation fails if the batch setting is absent, empty, unsafe for an XML comment, or missing from the final JATS.
+Use one gateway area per batch. The generated JATS has
+`gateway=treeoflife` and adds the comment e.g. `<!-- Gateway area: Project Psyche -->` for internal use by the journal. Generation fails if the batch setting is absent, empty, unsafe for an XML comment, or missing from the final JATS.
 
 ### Authors and affiliations
 
@@ -490,9 +490,9 @@ the existing schema. A custom `jats4r_directory` still selects its
 ### References for genome assembly benchmarking
 
 - Earth BioGenome Project (2026). [Report on Assembly Standards, version 7][ebp-v7].
-- Howe et al. (2026), arXiv preprint. [Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations][howe-ebp].
-- Alam et al. (2025), *BMC Biology*. [Universal orthologs infer deep phylogenies and improve genome quality assessments][alam-busco].
-- Zhou et al. (2026), *Journal of Genetics and Genomics*. [Universal single-copy ortholog benchmark gene set for bryophytes][zhou-bryophytes].
+- Howe *et al.* (2026), arXiv preprint. [Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations][howe-ebp].
+- Alam *et al.* (2025), *BMC Biology*. [Universal orthologs infer deep phylogenies and improve genome quality assessments][alam-busco].
+- Zhou *et al.* (2026), *Journal of Genetics and Genomics*. [Universal single-copy ortholog benchmark gene set for bryophytes][zhou-bryophytes].
 
 [ebp-v7]: https://www.earthbiogenome.org/report-on-assembly-standards "EBP Report on Assembly Standards, version 7"
 [howe-ebp]: https://arxiv.org/abs/2610.03075v1 "Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations"
