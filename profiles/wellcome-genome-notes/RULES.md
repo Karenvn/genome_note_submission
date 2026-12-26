@@ -12,33 +12,37 @@ profile.
 
 ## Source register
 
-| Source ID | Evidence | SHA-256 |
+This register records Wellcome Open Research (WOR) requirements, observations
+from test and production submissions, and the editorial decisions I made when
+applying Earth BioGenome Project (EBP) standards to Genome Note reference assemblies.
+
+| Source ID | Evidence or decision | Checksum or supporting source |
 |---|---|---|
 | `publisher-template` | `/Users/kh18/2026_Testing_the_API/NewTemplate.xml` | `5b219bbe7ae3b08f579f3eeca2a29db91d6325f2f875d07f0dbfaf87d8428a79` |
 | `publisher-feedback` | `/Users/kh18/2026_Testing_the_API/FeedbackToL.xml` | `7c6cc1a031eaeacf01248342754c1f56159e1e3e4e19def4d8063263c33bbff0` |
 | `api-correspondence` | `/Users/kh18/2026_Testing_the_API/RE: Testing submission API [EXT].pdf`; correction from Vasudha dated 2025-05-23 | `bc1b3c7f5a09f3279b2ebbf6bf11b9382e01b056a66a6c8bf6d9ea14edba7eda` |
 | `reference-style` | `/Users/kh18/2026_Testing_the_API/Standard Ref Styles.xml` | `ae4391ba6cdbc27d84f1acbc6703bbc333d00a7318694de21881ec947eae1e4e` |
 | `collective-author-email` | Mike's UAT email supplied with the 2026-07-27 test request; archive a local copy when available | not locally archived |
-| `uat-feedback-2026-07-29` | Mike's UAT feedback supplied in the conversation on 2026-07-29; archive a local copy when available | not locally archived |
-| `uat-follow-up-2026-08-13` | Mike's follow-up instruction, supplied in the conversation on 2026-08-13, that the automated peer-review text cannot cross-reference the article table | not locally archived |
+| `uat-feedback-2026-07-29` | Mike's UAT feedback received on 2026-07-29. Archive a local copy when available. | not locally archived |
+| `uat-follow-up-2026-08-13` | Mike's follow-up on 2026-08-13 confirmed that the automated peer-review text cannot cross-reference the article table. | not locally archived |
 | `launch-day-name-reversion-2026-08-19` | Decision to restore the publisher-template and successful-UAT personal-name markup for Automated Benchmarking while retaining the no-table-reference rule | supported by `publisher-template` and `uat-source-xml` |
-| `production-submitter-and-benchmarking-2026-08-31` | Wellcome Open Research production endpoint/authentication instruction plus Mark Blaxter's agreed Automated Benchmarking wording and competing-interests statement, supplied by the user on 2026-08-31 | -- |
-| `production-image-pair-2026-09-01` | Every submitted figure must be packaged in both GIF and TIFF formats | conversation; confirmed by all locally archived UAT/API submission ZIPs |
+| `production-submitter-and-benchmarking-2026-08-31` | Wellcome Open Research specified the production endpoint and authentication. Mark Blaxter agreed the Automated Benchmarking wording and competing-interests statement. | Production instructions and agreed wording recorded on 2026-08-31 |
+| `production-image-pair-2026-09-01` | Every submitted figure must be packaged in both GIF and TIFF formats. | All locally archived UAT/API submission ZIPs contain both formats. |
 | `production-gateway-area-2026-09-01` | The top-level `treeoflife` gateway is supplemented by a human-readable project gateway-area comment for WOR's manual production routing | existing Darwin Tree of Life comment in the submission template |
-| `production-review-label-2026-09-03` | Identify the automatically generated report explicitly as the Automated Benchmarking peer review report, so it cannot be mistaken for the Genome Note if WOR also renders the footnote on the main article page | conversation; observed production rendering of article 11-568/v1 |f
-| `busco-single-copy-gate-2026-09-03` | Following review of the EBP standard, Automated Benchmarking should apply the complete-and-single-copy BUSCO threshold (`S > 90%`); complete and duplicated BUSCOs remain reported, with no independent threshold on `D`. The use of `D` for benchmarking was original derived from ERGA assembly reports. | EBP Assembly Standards v7 |
+| `production-review-label-2026-09-03` | Identify the report explicitly as the Automated Benchmarking peer review report because WOR also displayed its footnote on the main Genome Note page. | Production rendering of article 11-568/v1 |
+| `busco-single-copy-gate-2026-09-03` | On 3 September the benchmark adopted `S > 90%` for complete single-copy BUSCOs. The report kept total complete and duplicated BUSCO scores, with no independent threshold for `D`. The earlier use of `D` for benchmarking came from ERGA assembly reports. | [EBP Assembly Standards v7, section 1][ebp-v7] and [ERGA Assembly Reports](https://github.com/ERGA-consortium/EARs) |
 | `reference-only-busco-2026-09-04` | Automated Benchmarking should assess and report BUSCO only for the assembly proposed as the reference genome; the other haplotype does not affect the decision. The EBP Q component remains the haplotype 1 or primary-assembly QV, while Merqury k-mer completeness uses the combined value. | -- |
-| `plantae-complete-busco-gate-2026-09-08` | Automated Benchmarking must use total complete BUSCOs (`C > 90%`) for anything in Plantae, because complete-and-single-copy BUSCOs are not a suitable universal plant benchmark. The plant-specific report wording changes only the decision sentence; C, S, and D remain reported. | demonstrated by polyploid plant assemblies |
-| `manuscript-busco-benchmarks-2026-10-05` | User instruction to align manuscript tables with `S > 90%` for non-plants and `C > 90%` for plants, remove the independent duplicated-BUSCO threshold, explain the plant adaptation, and allow no biological exceptions for non-plants. | Howe et al. (2026), arXiv:2610.03075v1 |
+| `plantae-complete-busco-gate-2026-09-08` | For plant reference assemblies I adopted total complete BUSCOs (`C > 90%`) so that complete genes retained in multiple copies count towards completeness. The report gives `C`, `S` and `D` for every assembly assessed. | Polyploid plant assemblies and the cross-lineage comparison in [Alam et al. (2025), Fig. 1B–C][alam-busco] |
+| `manuscript-busco-benchmarks-2026-10-05` | Manuscript tables use the same benchmarks as the automated report. They explain the plant adaptation (`C > 90%`) and apply `S > 90%` to non-plants without biological exceptions. Both groups report `D` without a separate threshold. | EBP reference assembly targets and their biological context in [Howe et al. (2026), preprint][howe-ebp] |
 | `production-api-country-validation-2026-09-14` | The production importer rejected *Euchloe insularis* with HTTP 400 and `Field countryCode is required` when one affiliation lacked a country element. | submission receipt for `ilEucInsu1` dated 2026-09-14 |
-| `ebp-kmer-completeness-gate-2026-09-16` | User instruction that Automated Benchmarking must require *k*-mer completeness greater than 90% for plants and other taxa, using the combined-assembly value whenever two or more haplotypes are reported. | conversation; EBP Assembly Standards |
-| `production-corresponding-author-gate-2026-11-03` | User instruction that the automated submission route must reject a Genome Note without a corresponding author, following the omitted Mark L. Blaxter tag in the Pamponerus germanicus submission and WOR's request to resubmit. | conversation |
-| `production-collective-correspondence-2026-11-06` | User correction that a collective corresponding author is normal for these Genome Notes and must satisfy the correspondence requirement. | conversation |
-| `production-grant-statements-2026-11-16` | WOR reported that articles 28386–28395 showed only the funder-role sentence. In the 2026-11-12 chat “Sync review DOCX to Markdown”, Codex removed the italic wrapper around the separate role sentence; all ten accepted Psyche packages contain that changed format. Direct verification of `NewTemplate.xml` lines 181–183 confirms one plain grant narrative and a separate italic role statement when applicable, with an explicit instruction not to append it to the first statement. Restore that publisher structure and require every structured award ID in the grant narrative. The initial single-statement proposal was withdrawn before any submission. The exact importer mechanism remains inferred. | `publisher-template`; recorded file-change item `exec-3309e8bd-6432-43d3-869f-9804c77a9db3` in chat `01a1cf18-da91-7c12-879b-3a9e8804b6ed`; user-supplied publisher email; receipt-matched XML and ZIPs in `/Users/kh18/Documents/GN_submitted_November/12Nov_Psyche_sub/_wor_output/` |
-| `production-api-affiliation-city-2026-11-19` | WOR rejected the *Tarachidia candefacta* submission with HTTP 400 and `Field place is required`. The submitted XML had one author affiliation without a city. The user confirmed every affiliation must have a city before submission. | receipt for `ilTarCand1` dated 2026-11-19, submitted XML, user instruction dated 2026-11-20 |
-| `bryophyte-busco-gate-2026-12-01` | User instruction to use single-copy BUSCO completeness for the three bryophyte divisions and use `viridiplantae_odb12` for moss and liverwort benchmarking. | conversation and [Zhou et al.](https://doi.org/10.1016/j.jgg.2025.07.009) |
-| `plantae-complete-busco-restored-2026-12-03` | User instruction to restore total BUSCO completeness (`C > 90%`) for all Plantae after reviewing duplication in moss Viridiplantae assessments. Mosses and liverworts continue to use `viridiplantae_odb12`. | conversation |
-| `bryophyte-uli-reference-2026-12-03` | User instruction to use `5.C.Q40` for documented PacBio ULI sequencing in mosses, liverworts and hornworts, and identify that standard in the automated report. | conversation |
+| `ebp-kmer-completeness-gate-2026-09-16` | Automated Benchmarking requires *k*-mer completeness greater than 90% for all taxa. When two or more haplotypes are reported, the workflow uses their combined value. | [EBP Assembly Standards v7, section 1][ebp-v7] |
+| `production-corresponding-author-gate-2026-11-03` | The automated submission route must reject a genome note without a corresponding author, following the omitted Mark L. Blaxter tag in the *Pamponerus germanicus* submission and WOR's request to resubmit. | -- |
+| `production-collective-correspondence-2026-11-06` | A collective corresponding author is standard for genome notes and must satisfy the correspondence requirement. | --|
+| `production-grant-statements-2026-11-16` | WOR reported that articles 28386–28395 displayed only the funder-role sentence. The 12 November DOCX-to-Markdown revision removed italics from that sentence in all ten accepted Psyche packages. The publisher template specifies a plain grant narrative followed, where applicable, by a separate italic role statement. The revised rule follows that structure and requires every structured award ID in the narrative. The earlier single-statement proposal was withdrawn before submission. The importer mechanism remains uncertain. | `publisher-template` (lines 181–183), email from publisher, the 2026-11-12 revision “Sync review DOCX to Markdown” (change `exec-3309e8bd-6432-43d3-869f-9804c77a9db3`, record `01a1cf18-da91-7c12-879b-3a9e8804b6ed`), and receipt-matched XML and ZIPs in `/Users/kh18/Documents/GN_submitted_November/12Nov_Psyche_sub/_wor_output/` |
+| `production-api-affiliation-city-2026-11-19` | WOR rejected the *Tarachidia candefacta* submission with HTTP 400 and `Field place is required`. One affiliation in the submitted XML lacked a city. The 20 November production decision requires a city in every supplied affiliation. | Receipt for `ilTarCand1` dated 2026-11-19 and the submitted XML |
+| `bryophyte-busco-gate-2026-12-01` | The three bryophyte divisions briefly used `S > 90%`. For moss and liverwort reference assemblies I selected `viridiplantae_odb12`. The 3 December review revised the score criterion and retained the lineage choice. | Comparison of OrthoDB 10 marker sets in [Zhou et al. (2026)][zhou-bryophytes] |
+| `plantae-complete-busco-restored-2026-12-03` | After reviewing duplicated BUSCOs in moss assemblies assessed with the Viridiplantae dataset, I restored `C > 90%` for all Plantae. Mosses and liverworts retain `viridiplantae_odb12`. | Review of moss Viridiplantae BUSCO results |
+| `bryophyte-uli-reference-2026-12-03` | For mosses, liverworts and hornworts with documented PacBio ultra-low-input (ULI) sequencing, the automated report uses and names `5.C.Q40` as the reference standard. | Local application of the limited-material standard in [EBP Assembly Standards v7, section 1(2)][ebp-v7] |
 | `uat-rendered-pdf` | `/Users/kh18/2026_Testing_the_API/Jul26PDF.pdf` | `7ed498b3bb73981a3fbcfa9ed0e3d1f05ff61c1b3ec7b10dac85fe52e7ae2d26` |
 | `uat-source-xml` | `/Users/kh18/Documents/Psyche_2026/Dysauxes_ancilla_drafted/Dysauxes_ancilla/ilDysAnci1.xml` | `8bef4a91e2ed96749556516949fc691074eac965b88b9591414cb6898ec291e4` |
 | `published-example-11-481-v1` | Wellcome Open Research article 11-481/v1 (`wellcomeopenresearch_11-481_v1.xml` and `.pdf` under `/Users/kh18/2026_Testing_the_API/`), retrieved 2026-07-29 | XML: `cdf23e458cba6afc2742a8227fd26157ab29bc5c42312f49972b2fce43e98b7e`; PDF: `d4ad441c7f14b6642e9301c85f7c4e7f2ba7e39b69f1f4ba55ee88d9af4b88e2` |
@@ -46,6 +50,11 @@ profile.
 The hashes identify the exact evidence files used to create this profile. If a
 publisher supplies revised instructions, retain the old JSON profile and add a
 new version rather than editing a profile already used for submissions.
+
+[ebp-v7]: https://www.earthbiogenome.org/report-on-assembly-standards "EBP Report on Assembly Standards, version 7"
+[howe-ebp]: https://arxiv.org/abs/2610.03075v1 "Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations"
+[alam-busco]: https://doi.org/10.1186/s12915-025-02328-2 "Universal orthologs infer deep phylogenies and improve genome quality assessments"
+[zhou-bryophytes]: https://doi.org/10.1016/j.jgg.2025.07.009 "Universal single-copy ortholog benchmark gene set for bryophytes"
 
 ## Enforced rules
 
@@ -69,7 +78,7 @@ new version rather than editing a profile already used for submissions.
 | `WGN-016` | Figure captions contain one short `<title>` followed by optional explanatory `<p>` text. The title is not wrapped in `<bold>` because the journal styles it automatically. | `uat-feedback-2026-07-29`, `publisher-template`, `published-example-11-481-v1` |
 | `WGN-017` | Reference display lists at most three direct author entries (`name` or `collab`). When a source has four or more authors, generation retains the first three and appends exactly one terminal `<etal/>`. Exactly three-author sources remain valid without `<etal/>`. | `reference-style`, `uat-feedback-2026-07-29` |
 | `WGN-018` | Historical profile 1.1.0 only: the automated review mentions `Table 4` as plain text, not as an `<xref>` jump link. | `uat-feedback-2026-07-29` |
-| `WGN-019` | Do not emit U+00A0 or U+202F, which rendered as `#` in UAT. Use comma thousands grouping and an ordinary ASCII space between values and units. | `uat-source-xml`, `uat-rendered-pdf`, `publisher-template` |
+| `WGN-019` | Do not emit U+00A0 or U+202F, which rendered as `#` during UAT. Use comma thousands grouping and an ordinary ASCII space between values and units. | `uat-source-xml`, `uat-rendered-pdf`, `publisher-template` |
 | `WGN-020` | Historical profile 1.2.0 only: the automated reviewer is the collective `<collab>Automated Benchmarking</collab>`, its review body is non-empty, and that body contains neither table cross-reference markup nor prose referring to a table. | `uat-follow-up-2026-08-13` |
 | `WGN-021` | The automated reviewer uses the personal-name structure `<name><surname>Benchmarking</surname><given-names>Automated</given-names></name>`, its review body is non-empty, and that body contains neither table cross-reference markup nor prose referring to a table. | `launch-day-name-reversion-2026-08-19`, `publisher-template`, `uat-source-xml` |
 | `WGN-022` | The submission contributor is the shared identity `<surname>Sanger</surname><given-names>Tree of Life Team</given-names>` with `tol-genome-note@sanger.ac.uk`. | `production-submitter-and-benchmarking-2026-08-31` |
@@ -93,7 +102,7 @@ under `collab:` require an email when marked as corresponding. At least one
 personal `author:` or `last-author:` entry, or collective `collab:` entry, must
 carry `corresp: 'yes'` with a non-empty name and plausible email; use a quoted
 value so the intended marker is explicit. Collective authors also accept YAML
-boolean markers (unquoted `yes` / `no`), normalized to JATS `yes` / `no`.
+boolean markers (unquoted `yes` / `no`), normalised to JATS `yes` / `no`.
 This is checked before conversion or
 packaging. The generated main-article XML must independently pass `WGN-027` in
 the current profile, including when an existing package is checked again before
@@ -120,8 +129,9 @@ per-library review warnings, or invalid values block the automatic exception.
 Generic `dna_yield_ng` has mixed extraction/post-shearing provenance and is not
 accepted as a substitute, nor are RNA yield, concentration or library input.
 Exactly 100 ng is excluded from the yield-based exception.
-This implements the user's conservative local routing policy; extraction yield
-is evidence for limited material, not proof of a species-wide biological limit.
+The yield records how much DNA the extraction recovered and provides evidence
+of limited material for that sample. A single extraction cannot establish the
+maximum DNA yield per individual across the species.
 
 Decision evidence records both benchmarks, the policy version, ULI metadata,
 yield source, extraction identity and reason, including failed metric checks.
@@ -130,6 +140,8 @@ input sequencing. These changes
 belong to workflow policy and report content; existing versioned importer
 profiles and historical submission records remain immutable.
 
+### BUSCO benchmarking of the reference assembly
+
 Effective 2026-09-04, the batch workflow applies the BUSCO check only to the
 assembly proposed as the reference genome. For phased assemblies, it resolves
 that assembly by matching `assembly_name` to exactly one haplotype assembly
@@ -137,22 +149,44 @@ name and stops rather than assuming haplotype 1 if the mapping is unclear. The
 other haplotype's BUSCO result is not used for the decision or repeated in the
 Automated Benchmarking report.
 
-All Plantae, including Bryophyta, Marchantiophyta and Anthocerotophyta, default
-to total BUSCO completeness (`C > 90%`). Plantae is recognised from NCBI
-kingdom taxid 33090. Other taxa use the complete single-copy threshold
-(`S > 90%`). Moss and liverwort reports require `viridiplantae_odb12` for the
-proposed reference assembly. The workflow identifies these divisions from exact
-NCBI lineage names or the context's `bryophyte_division` field. Hornworts use
-their selected lineage dataset. Both paths report `C`, `S` and `D`, with no independent
-threshold for `D`. The EBP Q component continues
-to use the reference assembly's QV. For all taxa, *k*-mer completeness must be
-greater than 90%; the combined Merqury value is mandatory when two or more
-haplotype assemblies are reported. These are algorithm and report-wording rules in
-`workflow/batch.py`, not additional JATS importer constraints in the versioned
-JSON profile. Manuscript EBP summary tables show the applicable default
-threshold. The table note explains the total-completeness adaptation where
-that default applies. Automated Benchmarking evaluates the selected values
-from the context or an explicit `benchmarking.toml` override.
+The EBP target is more than 90% complete single-copy genes. The standards
+recognise that polyploid lineages can retain genuine duplicates. In a survey
+of eukaryotic assemblies, the mean duplicated BUSCO score (`D`) was 16.57%
+in the plant lineages sampled, 2.79% in fungi and 2.21% in animals.
+[EBP Assembly Standards v7, section 1][ebp-v7] and [Alam et al. (2025), Fig. 1B–C][alam-busco].
+
+For Genome Notes, I chose total BUSCO completeness (`C = S + D`) as the
+default for all Plantae (NCBI kingdom taxid 33090). A complete marker counts
+towards gene recovery whether it is single-copy (`S`) or duplicated (`D`).
+The proposed plant reference assembly passes this check when `C > 90%`.
+Other taxa use `S > 90%`. All reports give `C`, `S` and `D`.
+
+Zhou et al. tested OrthoDB 10 marker sets on bryophytes. Their
+`bryophyte_odb10` set gave the closest estimate of the expected fraction of
+missing genes. Of the two broader sets, `viridiplantae_odb10` came closer
+than `embryophyta_odb10`. [Zhou et al. (2026)][zhou-bryophytes].
+
+For mosses (Bryophyta) and liverworts (Marchantiophyta), I chose the broader
+green-plant set in OrthoDB 12, `viridiplantae_odb12`. `gn-batch` requires
+scores from this dataset for the proposed reference assembly and stops if
+their lineage is missing or different. The context may also include
+`embryophyta_odb12` scores for comparison. Hornworts (Anthocerotophyta) use
+their selected lineage. The workflow recognises these divisions from exact
+NCBI lineage names or the context’s `bryophyte_division` field.
+
+The Beaked Bow-moss (*Dicranodontium denudatum*) Genome Note, published on
+8 December 2026, reports both assessments for assembly `GCA_966197065.1`.
+With `viridiplantae_odb12` its completeness was 97.3% (`S` 88.2%, `D` 9.1%).
+With `embryophyta_odb12` the same assembly scored 81.7% complete.
+[Beaked Bow-moss Genome Note, version 1](https://doi.org/10.12688/wellcomeopenres.28626.1).
+
+The EBP Q component uses the reference assembly’s QV. For all taxa, *k*-mer
+completeness must exceed 90%. When two or more haplotype assemblies are
+reported, the workflow requires their combined Merqury value. These genome
+assembly benchmarks are implemented in [`workflow/batch.py`](../../workflow/batch.py).
+Manuscript EBP summary tables show the applicable default threshold and
+explain the plant adaptation where it applies. Automated Benchmarking uses
+the selected values from the context or an explicit `benchmarking.toml` override.
 
 Effective 2026-09-13, Automated Benchmarking reports the BUSCO software version
 and lineage dataset for the selected reference-assembly scores for all taxa.
@@ -189,9 +223,9 @@ four-or-more source authors are truncated correctly.
 - A 2025 email said TIFF files were not needed, but every locally archived 2026
   UAT/API submission ZIP includes paired GIF and TIFF files. The explicit
   2026-09-01 production instruction now requires the pair in profile 1.4.0;
-  historical profiles retain their earlier behaviour.
+  historical profiles retain their earlier behaviour.  Wellcome Open Research sends TIFF files to indexers.
 - Image-size reduction was used to diagnose an import problem, but no general
-  maximum size was supplied. The profile does not invent a limit.
+  maximum size was supplied. The profile does not set a limit.
 - The UAT PDF renders literal `≥` (U+2265) as `#`, but the publisher's own XML
   template also uses literal `≥`. Profile 1.4.0 does not replace it with `>=`
   until the publisher confirms the preferred representation.

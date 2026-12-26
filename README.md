@@ -2,13 +2,13 @@
 
 This workflow prepares batches of genome notes for submission to
 [Wellcome Open Research](https://wellcomeopenresearch.org/) (WOR).
-It checks public accessions, assesses reported genome assembly metrics
-against the applicable quality standards, generates JATS XML and validates
-each submission package before upload through the journal API.
+It checks public accessions and benchmarks reported genome assembly metrics
+against Earth BioGenome Project (EBP) quality standards. It generates JATS XML
+and validates each submission package before upload through the journal API.
 
 Each note has two main inputs. The **edited Markdown manuscript** supplies
 the article text, tables and author information. The **context JSON** from
-`genome_note_builder` supplies structured data for the scientific checks.
+`genome_note_builder` supplies the accession identifiers and assembly metrics.
 Pandoc also produces PDF and Word copies for review from the same manuscript.
 
 [Prepare a batch](#prepare-a-batch) · [Assembly benchmarking](#assembly-benchmarking) · [Submit a batch](#submit-a-batch) · [Export one note](#export-one-note) · [Implementation and tests](#implementation-and-tests)
@@ -18,18 +18,19 @@ Pandoc also produces PDF and Word copies for review from the same manuscript.
 | Function | Implementation |
 | --- | --- |
 | Data availability | Checks that ENA studies, reads and assemblies are public, with an NCBI fallback for assembly verification. |
-| Scientific benchmarking | EBP standards, BUSCO completeness, *k*-mer completeness and assembly-specific assessment. |
+| Genome assembly benchmarking | Checks the three-part EBP assembly metric, BUSCO completeness and *k*-mer completeness against the thresholds for the assembly being assessed. |
 | Document validation | Checks each article offline against the NLM JATS Publishing 1.2 DTD (MathML 2). |
 | Publisher-specific validation | Versioned Wellcome Open Research genome notes importer rules. |
 | Submission validation | Checks of authorship, affiliations, funding statements, figures and submission packages. |
 | Regression testing | Tests for publisher-specific rules and document post-processing. |
 | Submission tracking | API receipts, batch reports, duplicate submission prevention and safe retries. |
 
-**Benchmarking assesses the assembly, while validation checks the document and its
-submission package.** For example, a phased assembly can have valid JATS XML
-and still lack the combined *k*-mer completeness needed for benchmarking.
-Conversely, an assembly can meet every scientific threshold while the article
-fails the journal's checks because an affiliation lacks a city.
+**Scientific standards in this workflow apply to genome assembly benchmarking.**
+The workflow checks the article XML against the JATS schema and applies the WOR
+importer rules to the XML and submission package. For example, a note can have
+valid JATS XML even if the combined *k*-mer completeness needed to benchmark
+its phased assembly is missing. A missing affiliation city can also cause a
+note to fail the WOR checks even when its assembly meets every benchmark.
 
 ## Prepare a batch
 
@@ -156,9 +157,14 @@ included.
 
 ## Assembly benchmarking
 
-The workflow uses the metrics reported in the context JSON. The rules below
-describe the decisions made by this pipeline. The JSON evidence records
-which benchmark was selected and why.
+Howe et al. (2026) describe the EBP targets for contiguity, base accuracy and
+completeness in *Generating eukaryotic reference genome assemblies: Earth
+BioGenome Project quality standards and recommendations*. [arXiv preprint 2610.03075](https://doi.org/10.48550/arXiv.2610.03075)
+
+The rules below describe how this workflow selects the applicable assembly
+benchmark and evaluates BUSCO and *k*-mer completeness using the metrics in
+the context JSON. The benchmarking JSON records the selected standard and why
+it applies.
 
 ### Assembly metrics and public accessions
 
@@ -479,3 +485,8 @@ If you used the previous default JATS4R checkout, run `bin/gn-setup-dtd` once
 to install the standalone copy. Until then, batches can validate XML against
 the existing schema. A custom `jats4r_directory` still selects its
 `jats/src/niso-jats/publishing/1.2` subdirectory unless you set `dtd_directory`.
+
+
+## References 
+
+[Zhou et al.](https://doi.org/10.1016/j.jgg.2025.07.009) -- BUSCO benchmarking for bryophytes
