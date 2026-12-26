@@ -284,7 +284,7 @@ the rendered benchmarking XML and JSON evidence, final JATS, flat submission
 ZIP, profile report, DTD report, logs and immutable API receipts. A concise
 `my_batch/_wor_output/batch_results.csv` summarises the batch.
 
-Each API attempt, including its gateway area, is also appended to the `WOR API submissions` tab in the existing `_ToL Genome Note Editor - master tracker and records` spreadsheet.
+Each API attempt, including its gateway area, is also appended to the `WOR API submissions` tab in the ToL genome note editor’s master tracker and records spreadsheet.
 If that write fails after an accepted API response, the local receipt remains;
 re-running the same command synchronises the receipt without resubmitting the
 package. A changed package with a previous accepted receipt is blocked unless
@@ -374,7 +374,7 @@ document order and makes each `<xref>` point to that generated
 changing the semantic target of later references.
 
 Legacy identifiers matching `tbl:tableN` still convert, but the filter emits a
-migration warning. This is deliberately non-fatal for completed Genome Notes;
+migration warning. This is deliberately non-fatal for completed genome notes;
 new templates and fixtures must use semantic IDs.
 
 ## Implementation and tests
@@ -413,7 +413,7 @@ The filters must be applied in the given order to render correct JATS-XML.
 6. `postprocess-jats.py` — sorts and styles references, limits displayed author
    lists to three plus `<etal/>`, retains a warning-producing legacy caption
    fallback, and normalises unsafe spacing
-7. `gn-jats-validate` — enforces the versioned Wellcome Genome Notes importer
+7. `gn-jats-validate` — enforces the versioned Wellcome genome notes importer
    profile; `gn-jats` stops with a non-zero status if this preflight fails.
 
 The current publisher-specific contract is
@@ -487,6 +487,14 @@ the existing schema. A custom `jats4r_directory` still selects its
 `jats/src/niso-jats/publishing/1.2` subdirectory unless you set `dtd_directory`.
 
 
-## References 
+### References for genome assembly benchmarking
 
-[Zhou et al.](https://doi.org/10.1016/j.jgg.2025.07.009) -- BUSCO benchmarking for bryophytes
+- Earth BioGenome Project (2026). [Report on Assembly Standards, version 7][ebp-v7].
+- Howe et al. (2026), arXiv preprint. [Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations][howe-ebp].
+- Alam et al. (2025), *BMC Biology*. [Universal orthologs infer deep phylogenies and improve genome quality assessments][alam-busco].
+- Zhou et al. (2026), *Journal of Genetics and Genomics*. [Universal single-copy ortholog benchmark gene set for bryophytes][zhou-bryophytes].
+
+[ebp-v7]: https://www.earthbiogenome.org/report-on-assembly-standards "EBP Report on Assembly Standards, version 7"
+[howe-ebp]: https://arxiv.org/abs/2610.03075v1 "Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations"
+[alam-busco]: https://doi.org/10.1186/s12915-025-02328-2 "Universal orthologs infer deep phylogenies and improve genome quality assessments"
+[zhou-bryophytes]: https://doi.org/10.1016/j.jgg.2025.07.009 "Universal single-copy ortholog benchmark gene set for bryophytes"

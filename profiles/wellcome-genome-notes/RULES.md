@@ -1,4 +1,4 @@
-# Wellcome Open Research Genome Notes importer profile
+# Wellcome Open Research genome notes importer profile
 
 Current machine profile: `1.4.8.json`
 
@@ -14,7 +14,7 @@ profile.
 
 This register records Wellcome Open Research (WOR) requirements, observations
 from test and production submissions, and the editorial decisions I made when
-applying Earth BioGenome Project (EBP) standards to Genome Note reference assemblies.
+applying Earth BioGenome Project (EBP) standards to genome note reference assemblies.
 
 | Source ID | Evidence or decision | Checksum or supporting source |
 |---|---|---|
@@ -29,7 +29,7 @@ applying Earth BioGenome Project (EBP) standards to Genome Note reference assemb
 | `production-submitter-and-benchmarking-2026-08-31` | Wellcome Open Research specified the production endpoint and authentication. Mark Blaxter agreed the Automated Benchmarking wording and competing-interests statement. | Production instructions and agreed wording recorded on 2026-08-31 |
 | `production-image-pair-2026-09-01` | Every submitted figure must be packaged in both GIF and TIFF formats. | All locally archived UAT/API submission ZIPs contain both formats. |
 | `production-gateway-area-2026-09-01` | The top-level `treeoflife` gateway is supplemented by a human-readable project gateway-area comment for WOR's manual production routing | existing Darwin Tree of Life comment in the submission template |
-| `production-review-label-2026-09-03` | Identify the report explicitly as the Automated Benchmarking peer review report because WOR also displayed its footnote on the main Genome Note page. | Production rendering of article 11-568/v1 |
+| `production-review-label-2026-09-03` | Identify the report explicitly as the Automated Benchmarking peer review report because WOR also displayed its footnote on the main genome note page. | Production rendering of article 11-568/v1 |
 | `busco-single-copy-gate-2026-09-03` | On 3 September the benchmark adopted `S > 90%` for complete single-copy BUSCOs. The report kept total complete and duplicated BUSCO scores, with no independent threshold for `D`. The earlier use of `D` for benchmarking came from ERGA assembly reports. | [EBP Assembly Standards v7, section 1][ebp-v7] and [ERGA Assembly Reports](https://github.com/ERGA-consortium/EARs) |
 | `reference-only-busco-2026-09-04` | Automated Benchmarking should assess and report BUSCO only for the assembly proposed as the reference genome; the other haplotype does not affect the decision. The EBP Q component remains the haplotype 1 or primary-assembly QV, while Merqury k-mer completeness uses the combined value. | -- |
 | `plantae-complete-busco-gate-2026-09-08` | For plant reference assemblies I adopted total complete BUSCOs (`C > 90%`) so that complete genes retained in multiple copies count towards completeness. The report gives `C`, `S` and `D` for every assembly assessed. | Polyploid plant assemblies and the cross-lineage comparison in [Alam et al. (2025), Fig. 1B–C][alam-busco] |
@@ -50,6 +50,13 @@ applying Earth BioGenome Project (EBP) standards to Genome Note reference assemb
 The hashes identify the exact evidence files used to create this profile. If a
 publisher supplies revised instructions, retain the old JSON profile and add a
 new version rather than editing a profile already used for submissions.
+
+### References for genome assembly benchmarking
+
+- Earth BioGenome Project (2026). [Report on Assembly Standards, version 7][ebp-v7].
+- Howe et al. (2026), arXiv preprint. [Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations][howe-ebp].
+- Alam et al. (2025), *BMC Biology*. [Universal orthologs infer deep phylogenies and improve genome quality assessments][alam-busco].
+- Zhou et al. (2026), *Journal of Genetics and Genomics*. [Universal single-copy ortholog benchmark gene set for bryophytes][zhou-bryophytes].
 
 [ebp-v7]: https://www.earthbiogenome.org/report-on-assembly-standards "EBP Report on Assembly Standards, version 7"
 [howe-ebp]: https://arxiv.org/abs/2610.03075v1 "Generating eukaryotic reference genome assemblies: Earth BioGenome Project quality standards and recommendations"
@@ -155,7 +162,7 @@ of eukaryotic assemblies, the mean duplicated BUSCO score (`D`) was 16.57%
 in the plant lineages sampled, 2.79% in fungi and 2.21% in animals.
 [EBP Assembly Standards v7, section 1][ebp-v7] and [Alam et al. (2025), Fig. 1B–C][alam-busco].
 
-For Genome Notes, I chose total BUSCO completeness (`C = S + D`) as the
+For genome notes, I chose total BUSCO completeness (`C = S + D`) as the
 default for all Plantae (NCBI kingdom taxid 33090). A complete marker counts
 towards gene recovery whether it is single-copy (`S`) or duplicated (`D`).
 The proposed plant reference assembly passes this check when `C > 90%`.
@@ -174,11 +181,11 @@ their lineage is missing or different. The context may also include
 their selected lineage. The workflow recognises these divisions from exact
 NCBI lineage names or the context’s `bryophyte_division` field.
 
-The Beaked Bow-moss (*Dicranodontium denudatum*) Genome Note, published on
+The Beaked Bow-moss (*Dicranodontium denudatum*) genome note, published on
 8 December 2026, reports both assessments for assembly `GCA_966197065.1`.
 With `viridiplantae_odb12` its completeness was 97.3% (`S` 88.2%, `D` 9.1%).
 With `embryophyta_odb12` the same assembly scored 81.7% complete.
-[Beaked Bow-moss Genome Note, version 1](https://doi.org/10.12688/wellcomeopenres.28626.1).
+[Beaked Bow-moss genome note, version 1](https://doi.org/10.12688/wellcomeopenres.28626.1).
 
 The EBP Q component uses the reference assembly’s QV. For all taxa, *k*-mer
 completeness must exceed 90%. When two or more haplotype assemblies are
@@ -211,7 +218,7 @@ batch-authoring method. Bibliographic citations are not supported inside raw
 figure/table captions and generation fails explicitly if one is found; cite
 the source in adjacent body text.
 
-`WGN-017` is the selected Genome Notes display convention. The publisher's
+`WGN-017` is the selected genome notes display convention. The publisher's
 reference guide says three authors plus `<etal/>` is usual rather than an
 absolute importer requirement. A final XML file cannot reveal whether an
 untruncated three-name group originally had more authors, so the validator
@@ -248,7 +255,7 @@ four-or-more source authors are truncated correctly.
 | `1.4.5` | 2026-11-06 | Accepts personal or collective main-article corresponding authors with a non-empty name and direct plausible email. Profile 1.4.4 retains its historical personal-only requirement. |
 | `1.4.6` | 2026-11-16 | Enforces the publisher's plain grant narrative and separate italic funder-role statement. Rejects combined statements, missing grant narratives, incorrect role formatting or order, duplicate grant text, and structured award IDs omitted from the narrative. The initial combined-statement draft was corrected before production use after checking the publisher's explicit instructions. Profile 1.4.6 was used for the 19 November submission. |
 | `1.4.7` | 2026-11-20 | Requires a nonblank city for every main-article affiliation, including when an existing package is revalidated before upload. |
-| `1.4.8` | 2026-11-23 | Accepts collective-only bylines with no affiliations and retains city validation for every affiliation supplied. |
+| `1.4.8` | 2026-11-23 | Accepts collective-only bylines with no affiliations and ensures city validation for every affiliation supplied. |
 
 ## Versioning rule
 
