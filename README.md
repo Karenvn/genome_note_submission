@@ -11,7 +11,7 @@ the article text, tables and author information. The **context JSON** from
 `genome_note_builder` supplies structured data for the scientific checks.
 Pandoc also produces PDF and Word copies for review from the same manuscript.
 
-[Prepare a batch](#prepare-a-batch) · [Scientific benchmarking](#scientific-benchmarking) · [Submit a batch](#submit-a-batch) · [Export one note](#export-one-note) · [Implementation and tests](#implementation-and-tests)
+[Prepare a batch](#prepare-a-batch) · [Assembly benchmarking](#assembly-benchmarking) · [Submit a batch](#submit-a-batch) · [Export one note](#export-one-note) · [Implementation and tests](#implementation-and-tests)
 
 ## What the workflow checks
 
@@ -19,13 +19,13 @@ Pandoc also produces PDF and Word copies for review from the same manuscript.
 | --- | --- |
 | Data availability | Checks that ENA studies, reads and assemblies are public, with an NCBI fallback for assembly verification. |
 | Scientific benchmarking | EBP standards, BUSCO completeness, *k*-mer completeness and assembly-specific assessment. |
-| Document validation | JATS DTD validation against a specified schema version. |
+| Document validation | Checks each article offline against the NLM JATS Publishing 1.2 DTD (MathML 2). |
 | Publisher-specific validation | Versioned Wellcome Open Research genome notes importer rules. |
 | Submission validation | Checks of authorship, affiliations, funding statements, figures and submission packages. |
 | Regression testing | Tests for publisher-specific rules and document post-processing. |
 | Submission tracking | API receipts, batch reports, duplicate submission prevention and safe retries. |
 
-**Benchmarking assesses the assembly. Validation checks the document and its
+**Benchmarking assesses the assembly, while validation checks the document and its
 submission package.** For example, a phased assembly can have valid JATS XML
 and still lack the combined *k*-mer completeness needed for benchmarking.
 Conversely, an assembly can meet every scientific threshold while the article
@@ -42,14 +42,16 @@ dependencies, set up local DTD validation and prepare the batch folder below.
 - [Pandoc](https://pandoc.org/) 3.x
 - [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref)
 - [panflute](https://github.com/sergiocorreia/panflute) (`pip install panflute`)
-- `git` and `xmllint` (libxml2), for local JATS DTD validation
+- `xmllint` (libxml2) for [local DTD validation](#local-dtd-validation)
 - XeLaTeX (for PDF output)
 - `gspread` and a Google service account for live tracker updates
 
 ### First run
 
+Dry runs are useful for checking whether the genome note can be submitted via this route.
+
 ```bash
-# Install the pinned DTD files once
+# Install the pinned NLM JATS Publishing 1.2 DTD
 bin/gn-setup-dtd
 
 # Prepare and check every note without submitting to the journal
@@ -108,7 +110,7 @@ as corresponding. `gn-batch` applies this check in dry runs before JATS conversi
 packaging; it is separate from the unchanged shared submitter email configured
 for WOR authentication.
 
-At least one author must be explicitly designated as a corresponding author.
+For WOR acceptance, at least one author must be designated as a corresponding author.
 Use the quoted string
 `corresp: 'yes'` on that author's entry, alongside their email:
 
@@ -152,7 +154,7 @@ flat submission ZIP contains both files. Packaging fails before submission if
 either member of a figure pair is missing; alternate PNG and SVG files are not
 included.
 
-## Scientific benchmarking
+## Assembly benchmarking
 
 The workflow uses the metrics reported in the context JSON. The rules below
 describe the decisions made by this pipeline. The JSON evidence records
@@ -171,12 +173,12 @@ assembly value. This gate is identical for plants and other taxa.
 If an ENA assembly lookup errors, the script can verify the same accession and
 version through NCBI Datasets.
 
-### EBP standards and ultra-low-input sequencing
+### EBP standards and ultra-low-input (ULI) sequencing
 
 The workflow selects the benchmark and records saved `ebp_reference_standard`
 values and `ebp_standard` overrides as ignored inputs. Bryophyta,
 Marchantiophyta and Anthocerotophyta use `5.C.Q40` whenever the PacBio metadata
-document ULI sequencing. This selection is independent of extraction yield and
+document ULI sequencing. This selection is independent of
 the observed EBP metric. For other taxa, the workflow selects `5.C.Q40` only
 when contig continuity is the failing EBP component and both ULI sequencing
 and a linked, positive DNA extraction yield **strictly below 100 ng** are
@@ -249,7 +251,7 @@ The agreed reviewer wording is kept in the editable
 ## Submit a batch
 
 **The following command submits to the live WOR API.** Run it only after
-reviewing the dry-run results for the whole batch.
+reviewing the dry run results for the whole batch.
 
 ```bash
 export GOOGLE_SERVICE_ACCOUNT_JSON='/path/to/google-service-account.json'
@@ -438,36 +440,42 @@ python3 -m unittest discover -v
 
 ### Local DTD validation
 
-Install the local DTD dependency once before running a batch:
+With Python 3.11 or later and `xmllint` on your path, run the installer from
+the repository root before the first batch.
 
 ```bash
 bin/gn-setup-dtd
 ```
 
-Setup clones the [JATS4R client validator](https://github.com/JATS4R/validator)
-at revision `8ac9312ad7653f71c9b2e42194e1d883edaecb4d` under
-`.deps/jats4r-validator/` and initialises its NCBI JATS schema submodule.
-The archived client and its pinned submodule lack the final JATS 1.2 release,
-so setup also installs the complete published
-[NLM JATS 1.2 Publishing / MathML 2 DTD bundle](https://public.nlm.nih.gov/projects/jats/publishing/1.2/)
-alongside the older schemas, checking its pinned SHA-256 checksum.
-The client's Java/browser/Schematron setup is not needed for this DTD check.
+The installer downloads the JATS Publishing 1.2 DTD (MathML 2) directly from
+the US National Library of Medicine (NLM). It verifies the archive's pinned
+SHA-256 checksum, installs the schema in `.deps/jats-publishing-1.2/` and writes
+a local XML catalog. Rerun the same command to check an installation offline
+or download a fresh copy if files are missing or damaged. [NLM schema distribution](https://public.nlm.nih.gov/projects/jats/publishing/1.2/)
 
-`gn-batch` uses `xmllint --nonet --valid` and a local XML catalog to resolve
-the article's JATS 1.2 DOCTYPE and all DTD modules locally. The DTD check sends
-no manuscript XML to an external validator and has no remote fallback.
-ENA accession checks, live WOR submissions and Google tracking retain their
-existing network behaviour. The WOR importer-profile checks still run as well.
+In both dry runs and live submissions, `gn-batch` verifies the installed schema
+before benchmarking. For each article it resolves the DOCTYPE through the
+local XML catalog and runs `xmllint --nonet --noout --valid` offline. An
+unsupported DOCTYPE or an internal DTD subset fails validation. Accession
+lookups, journal uploads and tracker updates use network connections.
 
-Both `bin/gn-setup-dtd` and `bin/gn-batch` accept `--config /path/to/batch.toml`. Set
-`[validation].jats4r_directory` there to choose a different clone location;
-relative paths are resolved against this repository. Missing or changed schema
-files stop the batch before benchmarking; rerun setup to repair the installation.
-An unsupported DOCTYPE or an internal DTD subset fails validation rather than
-silently selecting a different schema. Supporting another JATS version requires
-installing and explicitly mapping that version first.
+The WOR importer profile checks the XML and ZIP against the journal's rules.
+For an optional audit of JATS4R tagging recommendations, run the Docker
+validator separately. [JATS4R Docker validator](https://github.com/JATS4R/jats-validator-docker)
 
 Each `*.dtd-validation.json` records the local validator's exit status,
-diagnostics, XML checksum, pinned source revisions and DTD-file checksums.
-Validation errors still block submission. API response status and IDs are
-recorded separately; authentication headers and passwords are never retained.
+diagnostics, XML checksum, NLM archive URL and checksum, and DTD-file checksums.
+Validation errors block submission. API receipts record the response status
+and IDs and omit authentication headers and passwords.
+
+#### Schema directory and upgrades
+
+To choose a schema directory, set `dtd_directory` under `[validation]` in
+`config/batch.toml`. Relative paths start at the repository root. If you use a
+different configuration file, pass `--config /path/to/batch.toml` to both
+`bin/gn-setup-dtd` and `bin/gn-batch`.
+
+If you used the previous default JATS4R checkout, run `bin/gn-setup-dtd` once
+to install the standalone copy. Until then, batches can validate XML against
+the existing schema. A custom `jats4r_directory` still selects its
+`jats/src/niso-jats/publishing/1.2` subdirectory unless you set `dtd_directory`.

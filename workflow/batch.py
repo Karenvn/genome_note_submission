@@ -45,11 +45,12 @@ NCBI_ASSEMBLY_REPORT_URL = (
     "/dataset_report?filters.assembly_version=all_assemblies"
 )
 EXPECTED_API_USERNAME = "tol-genome-note@sanger.ac.uk"
+JATS_DTD_FILENAME = "JATS-journalpublishing1.dtd"
 JATS_DTD_PUBLIC_ID = (
     "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.2 20190208//EN"
 )
 JATS_DTD_SYSTEM_IDS = {
-    f"{scheme}://jats.nlm.nih.gov/publishing/1.2/JATS-journalpublishing1.dtd"
+    f"{scheme}://jats.nlm.nih.gov/publishing/1.2/{JATS_DTD_FILENAME}"
     for scheme in ("http", "https")
 }
 DEFAULT_EBP_STANDARD = "6.C.Q40"
@@ -1557,15 +1558,24 @@ def post_file(
         connection.close()
 
 
-def local_dtd_resources(config: dict[str, Any]) -> tuple[Path, dict[str, Any], str]:
-    """Require the complete, checksummed local schema before preparing a batch."""
-    directory = Path(config["validation"].get(
-        "jats4r_directory", ".deps/jats4r-validator"
-    ))
-    if not directory.is_absolute():
-        directory = REPO_ROOT / directory
-    schema_dir = directory / "jats/src/niso-jats/publishing/1.2"
-    hint = "Run bin/gn-setup-dtd to install the local JATS 1.2 DTD files."
+def dtd_directory(config: dict[str, Any], *, for_install: bool = False) -> Path:
+    validation = config["validation"]
+    if "dtd_directory" in validation:
+        return (REPO_ROOT / validation["dtd_directory"]).resolve()
+    default = REPO_ROOT / ".deps/jats-publishing-1.2"
+    old_default = REPO_ROOT / ".deps/jats4r-validator"
+    legacy_root = (REPO_ROOT / validation.get("jats4r_directory", old_default)).resolve()
+    legacy = legacy_root / "jats/src/niso-jats/publishing/1.2"
+    if legacy_root != old_default.resolve():
+        return legacy.resolve()
+    # An upgraded checkout can run offline before setup installs the new default.
+    if not for_install and not default.exists() and (legacy / "gn-dtd-manifest.json").is_file():
+        return legacy.resolve()
+    return default.resolve()
+
+
+def read_dtd_manifest(schema_dir: Path) -> dict[str, Any]:
+    """Read the schema inventory and verify every file used for offline validation."""
     try:
         manifest = json.loads((schema_dir / "gn-dtd-manifest.json").read_text())
         files = manifest["files"]
@@ -1577,15 +1587,25 @@ def local_dtd_resources(config: dict[str, Any]) -> tuple[Path, dict[str, Any], s
                 raise ValueError(f"invalid schema path: {name}")
             if sha256_file(path) != expected:
                 raise ValueError(f"schema checksum mismatch: {name}")
-        for required in ("JATS-journalpublishing1.dtd", "gn-catalog.xml"):
+        for required in (JATS_DTD_FILENAME, "gn-catalog.xml"):
             if required not in files:
                 raise ValueError(f"schema inventory is missing {required}")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise WorkflowError(f"Local DTD setup is missing or damaged: {exc}. {hint}") from exc
+        raise WorkflowError(
+            f"Local DTD setup is missing or damaged: {exc}. "
+            "Run bin/gn-setup-dtd to install the local JATS 1.2 DTD files."
+        ) from exc
+    return manifest
+
+
+def local_dtd_resources(config: dict[str, Any]) -> tuple[Path, dict[str, Any], str]:
+    """Require the complete, checksummed local schema before preparing a batch."""
+    schema_dir = dtd_directory(config)
+    manifest = read_dtd_manifest(schema_dir)
     executable = shutil.which("xmllint")
     if not executable:
         raise WorkflowError("Local DTD validation requires xmllint (libxml2) on PATH.")
-    return schema_dir.resolve(), manifest, executable
+    return schema_dir, manifest, executable
 
 
 def check_jats_doctype(article_xml: Path) -> None:

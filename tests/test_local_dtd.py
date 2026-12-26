@@ -1,15 +1,25 @@
 from __future__ import annotations
 
+import io
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
+from contextlib import redirect_stdout
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from tests.test_batch_workflow import batch
+
+loader = SourceFileLoader("gn_setup_dtd", str(batch.REPO_ROOT / "bin/gn-setup-dtd"))
+setup_tool = module_from_spec(spec_from_loader(loader.name, loader))
+loader.exec_module(setup_tool)
 
 
 @unittest.skipUnless(shutil.which("xmllint"), "Local DTD tests require xmllint")
@@ -55,6 +65,67 @@ class LocalDtdTests(unittest.TestCase):
 
     def validate(self):
         return batch.validate_dtd(self.xml, self.config, self.report)
+
+    def test_standalone_setup_installs_reuses_and_repairs_the_bundle(self):
+        target = self.root / "standalone schema"
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            for name in (batch.JATS_DTD_FILENAME, "article-model.ent"):
+                bundle.write(self.schema / name, f"JATS-Publishing-1-2-MathML2-DTD/{name}")
+        data = archive.getvalue()
+        checksum = setup_tool.digest(data)
+        responses = [io.BytesIO(data), io.BytesIO(data)]
+        tools = self.root / "tools"
+        tools.mkdir()
+        (tools / "xmllint").symlink_to(shutil.which("xmllint"))
+        with (
+            patch.dict(os.environ, {"PATH": str(tools)}),
+            patch.object(setup_tool, "DTD_SHA256", checksum),
+            patch.object(setup_tool, "urlopen", side_effect=responses) as download,
+            redirect_stdout(io.StringIO()),
+        ):
+            setup_tool.setup(target)
+            setup_tool.setup(target)
+            download.assert_called_once()
+            self.assertEqual(download.call_args.args[0].full_url, setup_tool.DTD_URL)
+            (target / "article-model.ent").write_text("damaged")
+            (target / "unrelated.txt").write_text("keep")
+            setup_tool.setup(target)
+            self.assertEqual(download.call_count, 2)
+        self.assertEqual((target / "unrelated.txt").read_text(), "keep")
+        self.write_xml()
+        config = {"validation": {"dtd_directory": str(target)}}
+        report = batch.validate_dtd(self.xml, config, self.report)
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["schema_provenance"]["archive_sha256"], checksum)
+
+    def test_setup_rejects_a_bad_download_before_installing_files(self):
+        target = self.root / "new installation"
+        with (
+            patch.object(setup_tool, "urlopen", return_value=io.BytesIO(b"bad archive")),
+            redirect_stdout(io.StringIO()),
+            self.assertRaisesRegex(RuntimeError, "archive checksum"),
+        ):
+            setup_tool.setup(target)
+        self.assertFalse(target.exists())
+
+    def test_upgrade_uses_installed_legacy_schema_until_standalone_setup(self):
+        root = self.root.resolve()
+        standalone = root / ".deps/jats-publishing-1.2"
+        legacy = root / ".deps/jats4r-validator/jats/src/niso-jats/publishing/1.2"
+        legacy.parent.mkdir(parents=True)
+        self.schema.rename(legacy)
+        config = {"validation": {}}
+        old_config = {"validation": {"jats4r_directory": ".deps/jats4r-validator"}}
+        with patch.object(batch, "REPO_ROOT", root):
+            self.assertEqual(batch.local_dtd_resources(config)[0], legacy)
+            self.assertEqual(batch.local_dtd_resources(old_config)[0], legacy)
+            self.assertEqual(batch.dtd_directory(old_config, for_install=True), standalone)
+            standalone.mkdir()
+            self.assertEqual(batch.dtd_directory(config), standalone)
+            self.assertEqual(batch.dtd_directory(old_config), standalone)
+            custom = {"validation": {"dtd_directory": "custom schema", "jats4r_directory": "old"}}
+            self.assertEqual(batch.dtd_directory(custom), root / "custom schema")
 
     def test_valid_article_resolves_local_dtd_and_entities_without_upload(self):
         for system in sorted(batch.JATS_DTD_SYSTEM_IDS):

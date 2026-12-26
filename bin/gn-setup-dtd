@@ -1,90 +1,47 @@
 #!/usr/bin/env python3
-"""Install pinned JATS4R sources and the published JATS 1.2 DTD for offline use."""
+"""Install the official NLM JATS Publishing 1.2 (MathML 2) DTD for offline use."""
 
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import io
 import json
 import shutil
-import subprocess
 import sys
+import tempfile
 import tomllib
 import zipfile
+from http.client import HTTPException
 from pathlib import Path
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-VALIDATOR_URL = "https://github.com/JATS4R/validator.git"
-VALIDATOR_COMMIT = "8ac9312ad7653f71c9b2e42194e1d883edaecb4d"
+sys.path.insert(0, str(REPO_ROOT))
+from workflow import batch
+
 DTD_URL = (
     "https://public.nlm.nih.gov/projects/jats/publishing/1.2/"
     "JATS-Publishing-1-2-MathML2-DTD.zip"
 )
 DTD_SHA256 = "273640059fb262a850732af14d94a854cda01f00edddbcbba5c635cf0e087bda"
-PUBLIC_ID = "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.2 20190208//EN"
-DTD_FILENAME = "JATS-journalpublishing1.dtd"
 
 
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def run(*command: str) -> str:
-    result = subprocess.run(command, check=True, capture_output=True, text=True)
-    return result.stdout.strip()
-
-
-def installed(schema_dir: Path) -> bool:
-    try:
-        manifest = json.loads((schema_dir / "gn-dtd-manifest.json").read_text())
-        return (
-            manifest["archive_sha256"] == DTD_SHA256
-            and DTD_FILENAME in manifest["files"]
-            and "gn-catalog.xml" in manifest["files"]
-            and all(
-                (schema_dir / name).resolve().is_relative_to(schema_dir.resolve())
-                and digest((schema_dir / name).read_bytes()) == expected
-                for name, expected in manifest["files"].items()
-            )
-        )
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return False
-
-
-def setup(directory: Path) -> None:
-    if not shutil.which("git") or not shutil.which("xmllint"):
-        raise RuntimeError("Setup requires git and xmllint (libxml2) on PATH.")
-    if not directory.exists():
-        directory.parent.mkdir(parents=True, exist_ok=True)
-        print("Cloning the JATS4R client validator...", flush=True)
-        run("git", "clone", "--no-checkout", VALIDATOR_URL, str(directory))
-        run("git", "-C", str(directory), "checkout", "--detach", VALIDATOR_COMMIT)
-    if run("git", "-C", str(directory), "rev-parse", "HEAD") != VALIDATOR_COMMIT:
-        raise RuntimeError(
-            f"{directory} is not at the pinned JATS4R revision {VALIDATOR_COMMIT}. "
-            "Choose a separate jats4r_directory in the batch configuration."
-        )
-    schema_dir = directory / "jats/src/niso-jats/publishing/1.2"
-    if installed(schema_dir):
-        print(f"Local JATS 1.2 DTD is ready: {schema_dir}")
-        return
-    # Only the NCBI schema submodule is needed for DTD validation. The archived
-    # client's Java/browser/Schematron setup is separate from this DTD check.
-    run("git", "-C", str(directory), "submodule", "update", "--init", "--", "jats/src/niso-jats")
-
-    # The archived submodule contains only older releases and 1.1 drafts.
-    # Install the final 1.2 release alongside them, without changing those files.
+def download_schema() -> dict[str, bytes]:
     print("Downloading the published NLM JATS 1.2 DTD bundle...", flush=True)
     request = Request(DTD_URL, headers={"User-Agent": "tol-genome-note-dtd-setup/1.0"})
     with urlopen(request, timeout=60) as response:
         archive_bytes = response.read()
     if digest(archive_bytes) != DTD_SHA256:
         raise RuntimeError("The NLM DTD archive checksum does not match the pinned release.")
-    files: dict[str, str] = {}
+    files: dict[str, bytes] = {}
     prefix = "JATS-Publishing-1-2-MathML2-DTD/"
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
         for member in archive.infolist():
@@ -93,41 +50,74 @@ def setup(directory: Path) -> None:
             if not member.filename.startswith(prefix):
                 raise RuntimeError(f"Unexpected archive entry: {member.filename}")
             name = member.filename[len(prefix):]
-            target = (schema_dir / name).resolve()
-            if not target.is_relative_to(schema_dir.resolve()):
+            if not name or Path(name).is_absolute() or ".." in Path(name).parts:
                 raise RuntimeError(f"Unsafe archive entry: {member.filename}")
-            content = archive.read(member)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
-            files[name] = digest(content)
-    if DTD_FILENAME not in files:
+            files[name] = archive.read(member)
+    if batch.JATS_DTD_FILENAME not in files:
         raise RuntimeError("The published archive does not contain the expected DTD.")
 
     namespace = "urn:oasis:names:tc:entity:xmlns:xml:catalog"
     ET.register_namespace("", namespace)
     catalog = ET.Element(f"{{{namespace}}}catalog", prefer="public")
-    ET.SubElement(catalog, f"{{{namespace}}}public", publicId=PUBLIC_ID, uri=DTD_FILENAME)
-    for scheme in ("http", "https"):
+    ET.SubElement(
+        catalog, f"{{{namespace}}}public",
+        publicId=batch.JATS_DTD_PUBLIC_ID, uri=batch.JATS_DTD_FILENAME,
+    )
+    for system_id in sorted(batch.JATS_DTD_SYSTEM_IDS):
         ET.SubElement(
             catalog, f"{{{namespace}}}system",
-            systemId=f"{scheme}://jats.nlm.nih.gov/publishing/1.2/{DTD_FILENAME}",
-            uri=DTD_FILENAME,
+            systemId=system_id, uri=batch.JATS_DTD_FILENAME,
         )
-    content = ET.tostring(catalog, encoding="utf-8", xml_declaration=True) + b"\n"
-    (schema_dir / "gn-catalog.xml").write_bytes(content)
-    files["gn-catalog.xml"] = digest(content)
+    files["gn-catalog.xml"] = ET.tostring(catalog, encoding="utf-8", xml_declaration=True) + b"\n"
     manifest = {
         "jats_version": "1.2",
-        "jats4r_repository": VALIDATOR_URL,
-        "jats4r_commit": VALIDATOR_COMMIT,
-        "ncbi_submodule_commit": run(
-            "git", "-C", str(directory / "jats/src/niso-jats"), "rev-parse", "HEAD"
-        ),
         "archive_url": DTD_URL,
         "archive_sha256": DTD_SHA256,
-        "files": dict(sorted(files.items())),
+        "files": {name: digest(files[name]) for name in sorted(files)},
     }
-    (schema_dir / "gn-dtd-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    files["gn-dtd-manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    return files
+
+
+def install_schema(schema_dir: Path, files: dict[str, bytes]) -> None:
+    existing = schema_dir.is_dir()
+    staging_parent = schema_dir if existing else schema_dir.parent
+    staging_parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".gn-dtd-", dir=staging_parent) as staging:
+        staged = Path(staging) / "schema"
+        for name, content in files.items():
+            path = staged / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        if not existing:
+            try:
+                staged.rename(schema_dir)
+                return
+            except OSError as exc:
+                # Another installer may have published the same pinned bundle.
+                if exc.errno not in (errno.ENOTEMPTY, errno.EEXIST):
+                    raise
+
+        # Repair an existing directory without replacing unrelated files. Each
+        # file is complete before it becomes visible, and the manifest goes last.
+        for name in files:
+            target = schema_dir / name
+            if not target.parent.resolve().is_relative_to(schema_dir):
+                raise RuntimeError(f"Schema path is outside the installation directory: {name}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            (staged / name).replace(target)
+
+
+def setup(schema_dir: Path) -> None:
+    if not shutil.which("xmllint"):
+        raise RuntimeError("Setup requires xmllint (libxml2) on PATH.")
+    schema_dir = schema_dir.resolve()
+    try:
+        manifest = batch.read_dtd_manifest(schema_dir)
+    except batch.WorkflowError:
+        manifest = {}
+    if manifest.get("archive_sha256") != DTD_SHA256:
+        install_schema(schema_dir, download_schema())
     print(f"Local JATS 1.2 DTD is ready: {schema_dir}")
 
 
@@ -137,13 +127,9 @@ def main() -> int:
     args = parser.parse_args()
     try:
         config = tomllib.loads(args.config.read_text())
-        directory = Path(config["validation"].get("jats4r_directory", ".deps/jats4r-validator"))
-        if not directory.is_absolute():
-            directory = REPO_ROOT / directory
-        setup(directory.resolve())
-    except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError) as exc:
-        detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) else str(exc)
-        print(f"ERROR: {detail}", file=sys.stderr)
+        setup(batch.dtd_directory(config, for_install=True))
+    except (OSError, ValueError, KeyError, RuntimeError, HTTPException, zipfile.BadZipFile) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     return 0
 

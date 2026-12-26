@@ -5,7 +5,7 @@ password_env = "WOR_API_PASSWORD"
 timeout_seconds = 180
 
 [validation]
-jats4r_directory = ".deps/jats4r-validator"
+# dtd_directory = ".deps/jats-publishing-1.2"
 timeout_seconds = 180
 
 [tracker]
